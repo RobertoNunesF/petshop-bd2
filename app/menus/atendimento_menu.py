@@ -209,7 +209,14 @@ def testar_documento_invalido():
         "tipo": "hospedagem",                 # fora do enum
         "peso_kg": 200,                       # acima do maximum (150)
         "microchip": "ABC123",                # não bate com o pattern ^[0-9]{15}$
-        "vacinas": [{"nome": "V10"}],         # vacina sem o lote (required)
+        "vacinas": [                          # 6 vacinas: acima do maxItems (5)
+            {"nome": "V10"},                  # vacina sem o lote (required)
+            {"nome": "Antirrábica", "lote": "R7710"},
+            {"nome": "Gripe Canina", "lote": "G1001"},
+            {"nome": "Giárdia", "lote": "G2002"},
+            {"nome": "Leishmaniose", "lote": "L3003"},
+            {"nome": "V8", "lote": "V4004"},
+        ],
         # "data" não foi informada           -> campo obrigatório (required)
     }
     print("Tentando inserir este documento:")
@@ -244,11 +251,20 @@ def ver_indice():
     print("Sem ele, lê a coleção inteira e descarta o que não é do pet (COLLSCAN).")
 
 
+def quantidade_por_tipo():
+    """Relatório: quantos atendimentos de cada tipo (aggregate + $group)."""
+    linhas = atendimento_repo.quantidade_por_tipo()
+    if not linhas:
+        return print("Nenhum atendimento cadastrado.")
+    mostrar_tabela([{"tipo": linha["tipo"], "quantidade": linha["quantidade"]} for linha in linhas])
+    print(f"Total de atendimentos: {sum(linha['quantidade'] for linha in linhas)}")
+
+
 def menu_atendimentos():
     acoes = {
         "1": listar, "2": historico_do_pet, "3": buscar, "4": incluir,
         "5": alterar, "6": excluir, "7": testar_documento_invalido,
-        "8": ver_regras, "9": ver_indice,
+        "8": ver_regras, "9": ver_indice, "10": quantidade_por_tipo,
     }
     while True:
         print("""
@@ -262,6 +278,7 @@ def menu_atendimentos():
 7 - Testar documento inválido ($jsonSchema)
 8 - Ver regras de validação ($jsonSchema)
 9 - Ver índice e plano da busca (explain)
+10 - Atendimentos por tipo (aggregate/$group)
 0 - Voltar""")
         opcao = perguntar("Opção: ")
         if opcao == "0":

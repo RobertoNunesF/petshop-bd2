@@ -59,6 +59,19 @@ def excluir(id):
     return colecao().delete_one({"_id": _object_id(id)}).deleted_count > 0
 
 
+def quantidade_por_tipo():
+    """Quantidade de atendimentos por tipo (aggregate com $group).
+
+    $group junta os documentos com o mesmo "tipo" e $sum: 1 conta 1 por
+    documento. $project só renomeia o _id do grupo para "tipo".
+    """
+    return list(colecao().aggregate([
+        {"$group": {"_id": "$tipo", "quantidade": {"$sum": 1}}},
+        {"$sort": {"quantidade": -1, "_id": 1}},
+        {"$project": {"_id": 0, "tipo": "$_id", "quantidade": 1}},
+    ]))
+
+
 def plano_da_busca_por_pet(pet_id, forcar_sem_indice=False):
     """Roda o explain da busca por pet_id e devolve o resumo do plano.
 
