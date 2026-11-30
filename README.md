@@ -15,7 +15,7 @@ Aplicação de terminal para um petshop: cadastro de tutores e pets, catálogo d
 
 > Seção de organização do grupo: apagar antes de entregar. Antes de começar, rode `git pull`; ao terminar cada item, marque o `[x]` aqui no mesmo commit. Cada tarefa mexe em arquivos diferentes, para não dar conflito.
 
-### Tarefa 1: Banco e modelo ER (responsável: ______)
+### Tarefa 1: Banco e modelo ER (responsável: Luiz Freitas)
 
 - [ ] **Imagem do modelo ER** gerada pelo DBeaver a partir do banco real, salva em `docs/modelo_er.png`:
   1. Suba os bancos: `docker compose up -d`.
@@ -29,7 +29,7 @@ Aplicação de terminal para um petshop: cadastro de tutores e pets, catálogo d
 
 Arquivos: `docs/`, `database/postgres.sql`, `database/mongo.js` e a linha da imagem no README.
 
-### Tarefa 2: Relatórios novos (responsável: Luiz Freitas)
+### Tarefa 2: Relatórios novos (responsável: ______)
 
 - [ ] **Relatório com `GROUP BY` no PostgreSQL:** faturamento por serviço (quantidade de pagamentos e total pago por serviço) como opção 8 do menu de Pagamentos. Função nova em `pagamento_repository.py`, opção nova em `pagamento_menu.py`.
 - [ ] **Relatório com `aggregate` no MongoDB:** quantidade de atendimentos por tipo (`$group`) como opção nova do menu de Atendimentos. Função nova em `atendimento_repository.py`, opção nova em `atendimento_menu.py`.
