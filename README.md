@@ -8,7 +8,7 @@ Aplicação de terminal para um petshop: cadastro de tutores e pets, catálogo d
 
 - _Derek Formentin de Oliveira_
 - _Hope Borba Lemes_
-- _Luiz Theodoro Sartori de Freitas_
+- _Luiz Teodoro Sartori de Freitas_
 - _Roberto Nunes Ferreira_
 
 ## TODO (até a entrega na Aula 18)
@@ -29,7 +29,7 @@ Aplicação de terminal para um petshop: cadastro de tutores e pets, catálogo d
 
 Arquivos: `docs/`, `database/postgres.sql`, `database/mongo.js` e a linha da imagem no README.
 
-### Tarefa 2: Relatórios novos (responsável: ______)
+### Tarefa 2: Relatórios novos (responsável: Luiz Freitas)
 
 - [ ] **Relatório com `GROUP BY` no PostgreSQL:** faturamento por serviço (quantidade de pagamentos e total pago por serviço) como opção 8 do menu de Pagamentos. Função nova em `pagamento_repository.py`, opção nova em `pagamento_menu.py`.
 - [ ] **Relatório com `aggregate` no MongoDB:** quantidade de atendimentos por tipo (`$group`) como opção nova do menu de Atendimentos. Função nova em `atendimento_repository.py`, opção nova em `atendimento_menu.py`.
