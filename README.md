@@ -37,13 +37,13 @@ Arquivos: `docs/`, `database/postgres.sql`, `database/mongo.js` e a linha da ima
 
 Arquivos: `app/repositories/`, `app/menus/` e o trecho do `$jsonSchema` no `database/mongo.js`.
 
-### Tarefa 3: Guia de avaliação no README (responsável: ______)
+### Tarefa 3: Guia de avaliação no README (responsável: Hope Borba)
 
 Não haverá apresentação: o professor vai entender o trabalho só pelo README.
 
-- [ ] **Seção "Onde encontrar cada item do enunciado"**, logo depois de "Como executar": uma tabela ligando cada exigência (3 tabelas com PK/FK, CRUD, `JOIN`, `$jsonSchema`, campos obrigatórios, tipos, `enum`/`minimum`/`maximum`, `pattern`, índice e integração) ao arquivo/função e à opção do menu onde ela aparece.
-- [ ] **Passo a passo curto para testar tudo pelo menu** (ex.: Atendimentos → 7 para o documento inválido, → 9 para o índice, menu principal → 7 para a integração), com um exemplo da saída esperada.
-- [ ] **Ajustes de texto:** trocar "para a apresentação" por "para testar" (seção "Acessar os bancos direto" e menu de Atendimentos) e incluir `tzdata` na lista de bibliotecas (fuso horário no Windows).
+- [x] **Seção "Onde encontrar cada item do enunciado"**, logo depois de "Como executar": uma tabela ligando cada exigência (3 tabelas com PK/FK, CRUD, `JOIN`, `$jsonSchema`, campos obrigatórios, tipos, `enum`/`minimum`/`maximum`, `pattern`, índice e integração) ao arquivo/função e à opção do menu onde ela aparece.
+- [x] **Passo a passo curto para testar tudo pelo menu** (ex.: Atendimentos → 7 para o documento inválido, → 9 para o índice, menu principal → 7 para a integração), com um exemplo da saída esperada.
+- [x] **Ajustes de texto:** trocar "para a apresentação" por "para testar" (seção "Acessar os bancos direto" e menu de Atendimentos) e incluir `tzdata` na lista de bibliotecas (fuso horário no Windows).
 - [ ] **Por último**, depois que as Tarefas 1 e 2 terminarem: incluir os relatórios novos no guia e apagar esta seção de TODO.
 
 Arquivos: só o `README.md`.
@@ -71,7 +71,7 @@ docker compose up -d                 # sobe o PostgreSQL e o MongoDB
 python main.py                       # abre o menu da aplicação
 ```
 
-Bibliotecas usadas (em `requirements.txt`): `psycopg` (PostgreSQL), `pymongo` (MongoDB), `python-dotenv` (lê o `.env`) e `tabulate` (mostra tabelas no terminal).
+Bibliotecas usadas (em `requirements.txt`): `psycopg` (PostgreSQL), `pymongo` (MongoDB), `python-dotenv` (lê o `.env`), `tabulate` (mostra tabelas no terminal) e `tzdata` (fuso horário no Windows).
 
 Na primeira vez que os bancos sobem, os scripts da pasta `database/` rodam sozinhos e criam as tabelas, a coleção, a validação, o índice e os dados de exemplo. Não é preciso instalar `psql` nem `mongosh`.
 
@@ -116,7 +116,7 @@ MONGO_URL=mongodb://localhost:27017
 
 > No Linux, se você entra no `psql` sem senha, use `PG_HOST=/run/postgresql` e deixe `PG_PASSWORD` vazio.
 
-### Acessar os bancos direto (para a apresentação)
+### Acessar os bancos direto (para testar)
 
 ```bash
 docker exec -it petshop-postgres psql -U petshop -d petshop
@@ -124,6 +124,114 @@ docker exec -it petshop-mongo mongosh petshop
 ```
 
 As portas no computador são **5433** (PostgreSQL) e **27018** (MongoDB), para não conflitar com bancos já instalados na máquina.
+
+## Onde encontrar cada item do enunciado
+
+Tabela para localizar cada exigência do [ENUNCIADO.md](ENUNCIADO.md) no código e no menu da aplicação (`python main.py`). Na coluna "No menu", o número entre parênteses é a opção que se digita (primeiro no menu principal, depois no submenu).
+
+| Exigência do enunciado | Onde está (arquivo / função) | No menu |
+|---|---|---|
+| Pelo menos 3 tabelas relacionadas | [database/postgres.sql](database/postgres.sql): 5 tabelas (`tutores`, `pets`, `servicos`, `agendamentos`, `pagamentos`). O modelo ER está na seção "Banco relacional (PostgreSQL)" | Tutores (1), Pets (2), Serviços (3), Agendamentos (4) e Pagamentos (5): uma opção por tabela |
+| Chaves primárias e estrangeiras | `postgres.sql`: `id SERIAL PRIMARY KEY` em todas as tabelas; FKs em `pets.tutor_id`, `agendamentos.pet_id`, `agendamentos.servico_id` e `pagamentos.agendamento_id` (esta também é `UNIQUE`) | Tutores (1) → Excluir (5) no tutor 1, que tem pets: o banco recusa por causa da FK |
+| Inclusão, consulta, alteração e exclusão (PostgreSQL) | [app/repositories/](app/repositories/): `criar`, `listar`, `buscar_por_id`, `atualizar` e `excluir` em `tutor_repository.py`, `pet_repository.py`, `servico_repository.py`, `agendamento_repository.py` e `pagamento_repository.py` | Em cada um dos menus 1 a 5: Listar (1), Buscar (2), Incluir (3), Alterar (4) e Excluir (5) |
+| Consulta com `JOIN` | `agenda_do_dia()` em [agendamento_repository.py](app/repositories/agendamento_repository.py) (4 tabelas); `do_mes()` em [pagamento_repository.py](app/repositories/pagamento_repository.py) (5 tabelas); `pendentes()` no mesmo arquivo (`LEFT JOIN`); e a consulta no final do `postgres.sql` | Agendamentos (4) → Agenda do dia (6); Pagamentos (5) → Pagamentos do mês (7); Pagamentos (5) → Concluídos sem pagamento (6) |
+| Inclusão, consulta, alteração e exclusão (MongoDB) | [atendimento_repository.py](app/repositories/atendimento_repository.py): `criar`, `listar`, `listar_por_pet`, `buscar_por_id`, `atualizar` e `excluir` | Atendimentos (6) → Listar (1), Histórico de um pet (2), Buscar por _id (3), Incluir (4), Alterar (5) e Excluir (6) |
+| Validação com `$jsonSchema` | [database/mongo.js](database/mongo.js): `db.createCollection("atendimentos", { validator: { $jsonSchema: ... } })` | Atendimentos (6) → Ver regras de validação (8) e Testar documento inválido (7) |
+| Campos obrigatórios (`required`) | `mongo.js`: `required: ["pet_id", "data", "tipo"]` e, dentro de cada vacina, `["nome", "lote"]` | Atendimentos (6) → Testar documento inválido (7): o documento de teste não tem `data` nem o `lote` da vacina |
+| Validação de tipos (`bsonType`) | `mongo.js`: `pet_id` inteiro, `data` data, `peso_kg` número, `microchip` texto, `vacinas` lista e `observacoes` texto | Atendimentos (6) → Testar documento inválido (7): o `pet_id` vai como texto |
+| Regras `enum`, `minimum`, `maximum`, `minLength` e `maxLength` | `mongo.js`: `tipo` com `enum` (banho, tosa, consulta, vacina); `peso_kg` entre 0.1 e 150; `pet_id` com mínimo 1; `observacoes` com `maxLength` 500; nome da vacina com `minLength` 2 | Atendimentos (6) → Testar documento inválido (7): `tipo` "hospedagem" e peso 200 |
+| `pattern` (expressão regular) | `mongo.js`: `microchip` com `^[0-9]{15}$` (exatamente 15 dígitos) | Atendimentos (6) → Testar documento inválido (7): microchip `ABC123` |
+| Índice no MongoDB | `mongo.js`: `createIndex({ pet_id: 1 }, { name: "idx_pet_id" })`; `indices()` e `plano_da_busca_por_pet()` em `atendimento_repository.py`. O motivo do índice está na seção "Banco não relacional (MongoDB)" | Atendimentos (6) → Ver índice e plano da busca (9); o Histórico de um pet (2) também usa o índice |
+| Funcionalidade que usa os dois bancos | [app/services/ficha_pet_service.py](app/services/ficha_pet_service.py): `ficha_completa()`, mostrada por [ficha_menu.py](app/menus/ficha_menu.py) | Ficha completa do pet (7), no menu principal |
+
+## Passo a passo para testar tudo pelo menu
+
+Com os bancos no ar (`docker compose up -d`), rode `python main.py`. Os exemplos abaixo usam os dados de exemplo recém-criados. Datas e horas mudam conforme o dia em que os bancos foram criados (os scripts usam a data de hoje), e a ordem de algumas linhas pode variar. Para voltar de um submenu, digite `0`.
+
+**1. Conexões.** Ao abrir, a aplicação testa os dois bancos:
+
+```text
+PostgreSQL OK: PostgreSQL 17.x ...
+MongoDB OK: versão 8.x.x
+```
+
+**2. Consultas com `JOIN` (PostgreSQL).**
+
+- **Agendamentos (4) → Agenda do dia (6)**, com Enter para usar a data de hoje: mostra, em ordem de horário, o pet, o tutor, o serviço, a duração e o preço de cada agendamento do dia. Os dados vêm de 4 tabelas.
+- **Pagamentos (5) → Pagamentos do mês (7)**: lista os pagamentos do mês com tutor, pet e serviço (5 tabelas) e termina com o total:
+
+```text
+Total recebido no mês: R$ 440.00 (4 pagamentos)
+```
+
+**3. Regras do banco relacional.** Cada uma é recusada pelo PostgreSQL, e a aplicação traduz o erro:
+
+- **Pagamentos (5) → Incluir (3)**, com o agendamento `1` (já pago), Enter no valor e forma `pix`:
+
+```text
+Erro: Este agendamento já tem pagamento (cada agendamento só pode ser pago uma vez).
+```
+
+- **Tutores (1) → Excluir (5)**, com o id `1` e confirmando com `s` (a tutora Ana tem pets):
+
+```text
+Erro: Não é possível excluir: existem registros ligados a ele em "pets".
+```
+
+**4. CRUD no PostgreSQL.** Em Tutores (1), Pets (2), Serviços (3), Agendamentos (4) e Pagamentos (5), as opções 1 a 5 fazem Listar, Buscar, Incluir, Alterar e Excluir. Em Tutores (1) → Listar (1) aparecem os 3 tutores de exemplo.
+
+**5. CRUD no MongoDB.** Em Atendimentos (6), as opções 1 a 6 fazem Listar, Histórico de um pet, Buscar por `_id`, Incluir, Alterar e Excluir. Em Listar (1) aparecem os 7 atendimentos de exemplo, com o nome do pet vindo do PostgreSQL.
+
+**6. Documento inválido: Atendimentos (6) → Testar documento inválido (7).** A aplicação mostra o documento que vai tentar inserir e o MongoDB o recusa, listando cada regra do `$jsonSchema` que foi quebrada:
+
+```text
+Documento recusado pela validação do MongoDB ($jsonSchema):
+  - data: campo obrigatório não informado (required)
+  - pet_id: tipo errado: esperado int, recebido string (bsonType)
+  - tipo: "hospedagem" não é um valor permitido (enum: banho, tosa, consulta, vacina)
+  - peso_kg: 200 é maior que o máximo 150 (maximum)
+  - microchip: "ABC123" não bate com a expressão regular ^[0-9]{15}$ (pattern)
+  - vacinas[0].lote: campo obrigatório não informado (required)
+```
+
+**7. Regras gravadas: Atendimentos (6) → Ver regras de validação (8).** Mostra o `$jsonSchema` da coleção em JSON (`required`, `enum`, `minimum`, `maximum`, `pattern` e os tipos).
+
+**8. Índice: Atendimentos (6) → Ver índice e plano da busca (9).** Mostra os índices da coleção (`_id_` e `idx_pet_id`) e pede o id de um pet. Com o id `1`, a comparação da busca fica assim:
+
+| busca | plano | índice usado | documentos lidos | chaves do índice lidas | documentos devolvidos |
+|---|---|---|---|---|---|
+| com índice | FETCH <- IXSCAN | idx_pet_id | 3 | 3 | 3 |
+| sem índice (forçada) | COLLSCAN | nenhum | 7 | 0 | 3 |
+
+Com o índice, o MongoDB lê só os 3 documentos do pet. Sem ele, lê os 7 da coleção e descarta os que não são do pet. Quanto maior a coleção, maior a diferença.
+
+**9. Integração: menu principal → Ficha completa do pet (7).** Digite o id `1` (Thor). A ficha junta os dois bancos:
+
+```text
+========== FICHA DE THOR ==========
+
+[PostgreSQL] Pet e tutor
+  Pet:     Thor (cachorro, Golden Retriever), 6 anos
+  Tutor:   Ana Souza  |  (51) 99999-1111  |  ana.souza@email.com
+
+[MongoDB] Resumo clínico
+  Peso atual:    32.0 kg (em DD/MM/AAAA 09:00)
+  Microchip:     985112003456789
+  Última vacina: V10, Antirrábica (em DD/MM/AAAA 10:00)
+
+[PostgreSQL] Agendamentos e pagamentos
+  (tabela com os agendamentos do Thor e o valor pago de cada um)
+  Total pago: R$ 210.00
+  Próximo agendamento: nenhum
+
+[MongoDB] Histórico de atendimentos (3)
+  (tabela com a vacina, o banho e a consulta)
+
+[PostgreSQL x MongoDB] Conferência
+  Todo agendamento concluído tem a sua ficha de atendimento.
+```
+
+As seções marcadas com `[PostgreSQL]` (pet, tutor, agendamentos e total pago) e com `[MongoDB]` (peso, microchip, vacina e histórico) vêm de bancos diferentes. A "Conferência" cruza os dois.
 
 ## Estrutura do projeto
 
@@ -235,7 +343,7 @@ Coleção **`atendimentos`**: a ficha (prontuário) de cada atendimento do pet.
 
 **O MongoDB não tem chave estrangeira.** Por isso, antes de inserir, a aplicação confere no PostgreSQL se o `pet_id` existe.
 
-O menu **Atendimentos (MongoDB)** tem, além do CRUD, três opções feitas para a apresentação:
+O menu **Atendimentos (MongoDB)** tem, além do CRUD, três opções feitas para testar:
 
 | Opção | O que mostra |
 |---|---|
