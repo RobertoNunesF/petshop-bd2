@@ -106,6 +106,9 @@ def _frase(detalhe, campo):
         texto = f"texto menor que {limite} caracteres (minLength)"
     elif regra == "maxLength":
         texto = f"texto maior que {limite} caracteres (maxLength)"
+    elif regra == "maxItems":
+        qtd = len(valor) if isinstance(valor, list) else "?"
+        texto = f"lista com {qtd} itens, o máximo é {limite} (maxItems)"
     elif regra == "pattern":
         texto = f'"{valor}" não bate com a expressão regular {limite} (pattern)'
     elif regra == "bsonType":

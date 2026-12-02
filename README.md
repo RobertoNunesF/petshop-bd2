@@ -29,11 +29,11 @@ Aplicação de terminal para um petshop: cadastro de tutores e pets, catálogo d
 
 Arquivos: `docs/`, `database/postgres.sql`, `database/mongo.js` e a linha da imagem no README.
 
-### Tarefa 2: Relatórios novos (responsável: ______)
+### Tarefa 2: Relatórios novos (responsável: Derek Formentin de Oliveira)
 
-- [ ] **Relatório com `GROUP BY` no PostgreSQL:** faturamento por serviço (quantidade de pagamentos e total pago por serviço) como opção 8 do menu de Pagamentos. Função nova em `pagamento_repository.py`, opção nova em `pagamento_menu.py`.
-- [ ] **Relatório com `aggregate` no MongoDB:** quantidade de atendimentos por tipo (`$group`) como opção nova do menu de Atendimentos. Função nova em `atendimento_repository.py`, opção nova em `atendimento_menu.py`.
-- [ ] **Regra nova no `$jsonSchema`** (ex.: `maxItems` na lista de vacinas) em `database/mongo.js`, testada com a opção 7 do menu de Atendimentos. Avisar a Tarefa 1, que também mexe nesse arquivo.
+- [x] **Relatório com `GROUP BY` no PostgreSQL:** faturamento por serviço (quantidade de pagamentos e total pago por serviço) como opção 8 do menu de Pagamentos. Função nova em `pagamento_repository.py`, opção nova em `pagamento_menu.py`.
+- [x] **Relatório com `aggregate` no MongoDB:** quantidade de atendimentos por tipo (`$group`) como opção nova do menu de Atendimentos. Função nova em `atendimento_repository.py`, opção nova em `atendimento_menu.py`.
+- [x] **Regra nova no `$jsonSchema`** (ex.: `maxItems` na lista de vacinas) em `database/mongo.js`, testada com a opção 7 do menu de Atendimentos. Avisar a Tarefa 1, que também mexe nesse arquivo.
 
 Arquivos: `app/repositories/`, `app/menus/` e o trecho do `$jsonSchema` no `database/mongo.js`.
 

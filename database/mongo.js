@@ -47,8 +47,10 @@ db.createCollection("atendimentos", {
           pattern: "^[0-9]{15}$",
           description: "microchip com exatamente 15 dígitos"
         },
+        // maxItems: no máximo 5 vacinas no mesmo atendimento
         vacinas: {
           bsonType: "array",
+          maxItems: 5,
           items: {
             bsonType: "object",
             required: ["nome", "lote"],
@@ -57,7 +59,7 @@ db.createCollection("atendimentos", {
               lote: { bsonType: "string", minLength: 1 }
             }
           },
-          description: "lista de vacinas aplicadas: { nome, lote }"
+          description: "lista de até 5 vacinas aplicadas: { nome, lote }"
         },
         // maxLength
         observacoes: {

@@ -102,10 +102,20 @@ def do_mes():
     print(f"Total recebido no mês: R$ {total:.2f} ({len(pagamentos)} pagamentos)")
 
 
+def faturamento_por_servico():
+    linhas = pagamento_repo.faturamento_por_servico()
+    if not linhas:
+        return print("Nenhum serviço cadastrado.")
+    mostrar_tabela(linhas)
+    total = sum(linha["total_pago"] for linha in linhas)
+    qtd = sum(linha["qtd_pagamentos"] for linha in linhas)
+    print(f"Faturamento total: R$ {total:.2f} ({qtd} pagamentos)")
+
+
 def menu_pagamentos():
     acoes = {
         "1": listar, "2": buscar, "3": incluir, "4": alterar, "5": excluir,
-        "6": pendentes, "7": do_mes,
+        "6": pendentes, "7": do_mes, "8": faturamento_por_servico,
     }
     while True:
         print("""
@@ -117,6 +127,7 @@ def menu_pagamentos():
 5 - Excluir
 6 - Agendamentos concluídos sem pagamento (LEFT JOIN)
 7 - Pagamentos do mês (JOIN)
+8 - Faturamento por serviço (GROUP BY)
 0 - Voltar""")
         opcao = perguntar("Opção: ")
         if opcao == "0":

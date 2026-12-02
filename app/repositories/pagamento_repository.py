@@ -106,3 +106,22 @@ def do_mes():
               AND pg.data_pagamento <  DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '1 month'
             ORDER BY pg.data_pagamento"""
     ).fetchall()
+
+
+def faturamento_por_servico():
+    """Quantidade de pagamentos e total pago por serviço (GROUP BY).
+
+    LEFT JOIN a partir de servicos: o serviço que nunca foi pago também
+    aparece, com 0 pagamentos. COUNT(pg.id) conta só as linhas que têm
+    pagamento, e COALESCE troca o SUM vazio (NULL) por 0.
+    """
+    return executar(
+        """SELECT s.procedimento               AS servico,
+                  COUNT(pg.id)                 AS qtd_pagamentos,
+                  COALESCE(SUM(pg.valor), 0)   AS total_pago
+             FROM servicos s
+             LEFT JOIN agendamentos a  ON a.servico_id      = s.id
+             LEFT JOIN pagamentos   pg ON pg.agendamento_id = a.id
+            GROUP BY s.id, s.procedimento
+            ORDER BY total_pago DESC, s.procedimento"""
+    ).fetchall()
